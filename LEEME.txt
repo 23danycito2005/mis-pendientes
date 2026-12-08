@@ -1,0 +1,15 @@
+MIS PENDIENTES - app para el celular
+
+Para instalarla, esta carpeta tiene que estar publicada en una direccion https
+(GitHub Pages, Netlify, etc.). Abrir index.html desde el celular NO la instala.
+
+1. Sube todos los archivos de esta carpeta a tu hosting.
+2. Abre la direccion en el celular.
+   Android (Chrome): menu de tres puntos > Instalar aplicacion (o Agregar a pantalla principal).
+   iPhone (Safari): boton Compartir > Agregar a inicio.
+
+Funciona sin IA: tareas con fecha y hora, plan del dia, ensayo con cronometro,
+fotos para video (en orden), fichas de campo con plano y Word.
+Dictado por voz: depende del navegador y suele necesitar internet.
+Solo dentro de Claude (usan IA): tarea desde captura y repaso con preguntas.
+Tus datos se quedan guardados en el celular; no se comparten con la version de Claude.

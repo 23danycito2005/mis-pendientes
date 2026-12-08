@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis pendientes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f5f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111318">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pendientes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="App sencilla de tareas para estudiante: se guarda una tarea hablando o subiendo una captura. Incluye plan del día con IA, ensayo con cronómetro, orden de fotos para un video, fichas de campo con plano y preguntas de repaso. En español.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: una letra, un color de acción, listas parejas en una sola columna */
+:root{--bg:#f4f5f8;--card:#fff;--ink:#171a3c;--soft:#5b6086;--line:#e2e4ec;--blue:#2f5bea;--coral:#ff5e4d;--plum:#8a3ffc;--orange:#f08a00;--teal:#0a9e83;--sun:#ffc53d;--bad:#d92d4a;--accent:var(--blue);--onacc:#fff;--shadow:0 10px 30px -18px rgba(33,40,110,.45);--disp:"Figtree",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111318;--card:#1a1d24;--ink:#eceef4;--soft:#9aa0b0;--line:#2c303b;--shadow:0 10px 30px -18px #000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111318;--card:#1a1d24;--ink:#eceef4;--soft:#9aa0b0;--line:#2c303b;--shadow:0 10px 30px -18px #000;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--disp);line-height:1.12;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.app{max-width:620px;margin:0 auto;padding:18px 16px 90px}
+.view{display:grid;gap:16px;animation:in .3s ease}
+@keyframes in{from{transform:translateY(8px)}to{transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.card h2{font-size:20px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.two{display:grid;gap:16px}@media(min-width:760px){.two{grid-template-columns:1fr 1fr;align-items:start}}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:11px 16px;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.wide{width:100%;padding:15px}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:11px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:20px;height:20px;flex:none}
+.big{border:0;border-radius:24px;padding:22px 12px;color:#fff;font:800 20px var(--disp);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow);transition:transform .12s}
+.big:active{transform:scale(.97)}
+.big svg{width:42px;height:42px}
+.big small{font:500 13px var(--body);opacity:.92;text-align:center}
+.bigs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rec{animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(255,94,77,.25)}}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:5px}
+input[type=text],input[type=date],input[type=time],textarea,select{width:100%;background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;min-width:0}
+textarea{resize:vertical;min-height:92px}
+.field{margin-bottom:12px}
+.hint{color:var(--soft);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--bg);color:var(--soft);border:1px solid var(--line)}
+.chip.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.chip.hot{background:var(--sun);border-color:var(--sun);color:#3a2a00}
+.chip.acc{border-color:var(--accent);color:var(--ink)}
+button.chip{cursor:pointer;font-size:15px;padding:8px 15px}
+button.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:18px;text-align:center;cursor:pointer;display:block;font-weight:600;background:var(--bg)}
+.drop.over{border-color:var(--accent)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.wait{display:flex;gap:10px;align-items:center;font-weight:600}
+.spin{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+#toast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:20px;background:var(--ink);color:var(--bg);border-radius:14px;padding:11px 16px;font-weight:600;width:max-content;max-width:calc(100% - 28px);display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
+#toast button{background:none;border:0;color:var(--sun);font-weight:800;cursor:pointer}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.banner{background:var(--sun);color:#3a2a00;border-radius:14px;padding:10px 14px;font-weight:600;font-size:14px;margin-bottom:12px}
+.top{display:flex;gap:12px;align-items:center}
+.top h1{font-size:22px;font-weight:700}
+h1.hi{font-size:26px;font-weight:700}
+.date{color:var(--soft);margin-top:2px}
+.card{border-radius:14px;padding:16px;box-shadow:none}
+.card h2{font-size:17px}
+.btn{border-radius:10px;font-weight:600}
+input[type=text],input[type=date],input[type=time],textarea,select{border-radius:10px;background:var(--card)}
+.view{gap:14px}
+.big{border-radius:14px;padding:18px 10px;font:700 17px var(--body);box-shadow:none;border:1.5px solid var(--accent);background:var(--accent)}
+.big svg{width:30px;height:30px}
+.big.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.big.alt svg{color:var(--accent)}
+.big.rec{background:var(--bad);border-color:var(--bad)}
+.back{width:40px;height:40px;font-size:20px}
+/* Celular: respeta la muesca, botones cómodos y sin zoom al escribir */
+.app{padding:calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(90px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+#toast{bottom:calc(20px + env(safe-area-inset-bottom))}
+.btn{min-height:46px;touch-action:manipulation}
+.btn.small{min-height:40px}
+.check{position:relative}.check::before{content:"";position:absolute;inset:-9px}
+.back{width:44px;height:44px}
+.solo [data-ai]{display:none!important}
+.solo .bigs{grid-template-columns:1fr}
+h2.sec{font-size:13px;font-weight:700;color:var(--soft);margin:6px 2px -6px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.list>*+*{border-top:1px solid var(--line)}
+.back{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);font-size:22px;cursor:pointer;flex:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-ia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4l2 5.500L18.500 11.500 13 13.500 11 19l-2-5.500-5.500-2L9 9.500zM18.500 3v4M16.500 5h4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M18.5 7l1.5-1.5"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3.5L9 5.5h6L16.5 8H20a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0013 0M12 18v3"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.500" cy="9.500" r="1.500"/><path d="M4 18l5-5 3.500 3.500L16 13l5 5"/></symbol>
+</svg>
+
+<main class="app">
+<div id="banner" class="banner" hidden></div>
+
+<style>
+.group h2{font-size:13px;font-weight:700;margin:12px 2px 6px;color:var(--soft)}
+.task-top{display:flex;gap:12px;padding:13px 12px 13px 10px;align-items:flex-start}
+.check{width:30px;height:30px;border-radius:50%;border:2.5px solid var(--line);background:none;cursor:pointer;flex:none;display:grid;place-items:center;font-weight:800;color:transparent}
+.done .check{background:var(--teal);border-color:var(--teal);color:#fff}
+.done .ttl{text-decoration:line-through;color:var(--soft)}
+.open{background:none;border:0;text-align:left;flex:1;cursor:pointer;min-width:0}
+.ttl{display:block;font-weight:700;overflow-wrap:anywhere}
+.sub{display:block;font-size:13.5px;color:var(--soft);font-weight:600}
+.late .sub{color:var(--bad)}
+.edit{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edit .full{grid-column:1/-1}
+.tool{display:flex;gap:14px;align-items:center;width:100%;padding:13px 14px;background:none;border:0;text-align:left;cursor:pointer}
+.tool svg{width:23px;height:23px;color:var(--accent);flex:none}
+.tool b{display:block;font-weight:600}
+.tool small{display:block;color:var(--soft);font-size:13px}
+.tool::after{content:"›";margin-left:auto;font-size:22px;color:var(--soft)}
+</style>
+<section class="view" id="v-pendientes">
+  <header><h1 class="hi" id="hello">Hola, Dany</h1><p class="date" id="today"></p></header>
+  <div class="bigs">
+    <button class="big" id="btnSpeak"><svg><use href="#i-mic"/></svg><span id="speakLbl">Hablar</span></button>
+    <label class="big alt" for="shot" style="margin:0" data-ai><svg><use href="#i-img"/></svg><span>Subir captura</span></label>
+    <input class="vh" type="file" id="shot" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+  </div>
+  <div class="row" style="flex-wrap:nowrap"><input type="text" id="quick" placeholder="O escribe tu tarea" aria-label="Escribe tu tarea"><button class="btn main" id="btnSave">Guardar</button></div>
+  <div class="card" id="review" hidden></div>
+  <div id="taskList"></div>
+  <h2 class="sec">Herramientas</h2>
+  <div class="list">
+    <button class="tool" data-go="plan"><svg><use href="#i-ia"/></svg><span><b>Mi plan de hoy</b><small id="planDesc">La IA reparte tus tareas por horas</small></span></button>
+    <button class="tool" data-go="ensayo"><svg><use href="#i-time"/></svg><span><b>Ensayar mi expo</b><small>Cronómetro y qué recortar</small></span></button>
+    <button class="tool" data-go="videos"><svg><use href="#i-film"/></svg><span><b>Fotos para mi video</b><small>Qué foto va en cada minuto</small></span></button>
+    <button class="tool" data-go="campo"><svg><use href="#i-cam"/></svg><span><b>Visita de campo</b><small>Foto, nota y Word</small></span></button>
+    <button class="tool" data-go="repaso" data-ai><svg><use href="#i-book"/></svg><span><b>Repasar</b><small>Preguntas de tus apuntes</small></span></button>
+  </div>
+</section>
+
+<style>
+.block{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;cursor:pointer;margin-bottom:8px}
+.block b,.block span span{display:block;overflow-wrap:anywhere}
+.block.ok{opacity:.55}.block.ok b{text-decoration:line-through}
+.hour{font:800 15px var(--disp);font-variant-numeric:tabular-nums}
+</style>
+<section class="view" id="v-plan" hidden>
+  <div class="top"><button class="back" data-go="pendientes" aria-label="Volver">←</button><h1>Mi plan de hoy</h1></div>
+  <div class="card"><div class="field"><label for="to">¿Hasta qué hora vas a trabajar?</label><input type="time" id="to" value="22:00"></div><button class="btn main wide" id="btnDay">Armar mi plan con IA</button></div>
+  <div id="dayPlan" hidden></div>
+</section>
+
+<style>
+.ring{width:min(240px,68vw);aspect-ratio:1;border-radius:50%;margin:16px auto;display:grid;place-items:center;background:conic-gradient(var(--ringc,var(--teal)) var(--p,0%),var(--line) 0)}
+.ring>div{width:84%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center}
+.clock{font:800 clamp(44px,14vw,60px) var(--disp);font-variant-numeric:tabular-nums}
+.cut{border-left:4px solid var(--accent);padding:6px 0 6px 12px;margin:10px 0}
+</style>
+<section class="view" id="v-ensayo" hidden>
+  <div class="top"><button class="back" data-go="pendientes" aria-label="Volver">←</button><h1>Ensayar mi expo</h1></div>
+  <div class="card">
+    <div class="chips" id="goals" style="justify-content:center"></div>
+    <div class="ring" id="ring"><div><div class="clock" id="clock">0:00</div><div class="hint" id="clockSub">de 3:30</div></div></div>
+    <button class="btn main wide" id="btnRun">Empezar</button>
+    <p class="hint" id="micNote" style="margin-top:8px"></p>
+  </div>
+  <div class="card">
+    <div class="field"><label for="speech">Lo que dijiste (o pega tu guion)</label><textarea id="speech" style="min-height:130px"></textarea></div>
+    <button class="btn main wide" id="btnCheck">Qué recortar</button>
+  </div>
+  <div class="card" id="results" hidden></div>
+</section>
+
+<style>
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;margin-top:10px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.cue{display:grid;grid-template-columns:48px 60px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
+.cue time{font:800 16px var(--disp);font-variant-numeric:tabular-nums}
+.cue img,.ph{width:60px;height:60px;border-radius:10px;object-fit:cover;background:var(--bg);display:block}
+.cue select{margin-top:6px;font-size:16px;padding:6px 8px}
+</style>
+<section class="view" id="v-videos" hidden>
+  <div class="top"><button class="back" data-go="pendientes" aria-label="Volver">←</button><h1>Fotos para mi video</h1></div>
+  <div class="card">
+    <div class="field"><label for="script">1. Pega tu guion o .srt</label><textarea id="script" style="min-height:140px"></textarea></div>
+    <div class="field"><label for="dur">¿Cuánto dura tu audio? (opcional)</label><input type="text" id="dur" placeholder="8:30"></div>
+    <label class="drop" for="photos">2. Elegir las fotos</label>
+    <input class="vh" type="file" id="photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <button class="btn main wide" id="btnPlan">Armar la tabla</button>
+  <div class="card" id="plan" hidden></div>
+</section>
+
+<style>
+.ficha{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.ficha img{width:100%;max-height:260px;object-fit:cover;display:block}
+.ficha>div{padding:12px 14px}
+.stamp{font:800 13px var(--disp);color:var(--accent)}
+.ficha p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px}
+#preview{max-width:100%;max-height:220px;border-radius:14px;margin-bottom:10px;display:block}
+.plano{position:relative;margin-bottom:10px;cursor:crosshair;line-height:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.plano img{width:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:#d92d4a;color:#fff;border:3px solid #fff;font:800 12px/22px var(--disp);text-align:center;pointer-events:none;box-shadow:0 3px 8px #0006}
+.pin.new{background:#3b4cf0;animation:pulse 1.2s infinite}
+</style>
+<section class="view" id="v-campo" hidden>
+  <div class="top"><button class="back" data-go="pendientes" aria-label="Volver">←</button><h1>Visita de campo</h1></div>
+  <div class="card">
+    <label class="drop" for="fieldPhoto" style="margin-bottom:10px">Tomar foto</label>
+    <input class="vh" type="file" id="fieldPhoto" accept="image/*">
+    <img id="preview" alt="Foto elegida" hidden>
+    <div class="field"><label for="obs">¿Qué ves?</label><textarea id="obs"></textarea></div>
+    <div id="planoBox"></div>
+    <div class="row" style="margin-bottom:12px"><label class="btn small" for="planoFile" style="margin:0" id="planoLbl">+ Agregar plano</label><input class="vh" type="file" id="planoFile" accept="image/jpeg,image/png,image/webp,application/pdf"><button class="btn small danger" id="btnPlanoDel" hidden>Quitar plano</button></div>
+    <div class="row"><button class="btn" id="btnObsMic"><svg><use href="#i-mic"/></svg><span>Dictar</span></button><button class="btn main" id="btnFicha" style="flex:1">Guardar</button></div>
+  </div>
+  <div id="fichas"></div>
+  <button class="btn wide" id="btnDocx" hidden>Descargar todo en Word</button>
+</section>
+
+<style>
+.opt{display:block;width:100%;text-align:left;margin-top:9px;padding:14px;border-radius:15px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.opt.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 18%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,var(--card))}
+.opt:disabled{cursor:default;color:var(--ink)}
+.dots{display:flex;gap:5px;margin-bottom:12px}.dots i{flex:1;height:7px;border-radius:7px;background:var(--line)}.dots i.ok{background:var(--teal)}.dots i.no{background:var(--bad)}.dots i.cur{background:var(--sun)}
+.why{background:var(--bg);border-radius:14px;padding:13px;margin:12px 0}
+</style>
+<section class="view" id="v-repaso" hidden>
+  <div class="top"><button class="back" data-go="pendientes" aria-label="Volver">←</button><h1>Repasar</h1></div>
+  <div id="mistakes"></div>
+  <div class="card">
+    <label class="drop" for="notesFile">Subir PDF o fotos de apuntes</label>
+    <input class="vh" type="file" id="notesFile" accept="application/pdf,image/jpeg,image/png,image/webp" multiple>
+    <p class="hint" id="notesInfo" style="margin:8px 0"></p>
+    <div class="field"><label for="notes">O pega el texto</label><textarea id="notes"></textarea></div>
+    <button class="btn main wide" id="btnQuiz">Hacerme 5 preguntas</button>
+  </div>
+  <div class="card" id="quiz" hidden></div>
+</section>
+</main>
+
+<div id="toast" role="status" hidden></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="core.js"></script>
+<script src="fechas.js"></script>
+<script src="tareas.js"></script>
+<script src="ensayo.js"></script>
+<script src="videos.js"></script>
+<script src="campo.js"></script>
+<script src="repaso.js"></script>
+<script src="plan.js"></script>
+<script>boot(); if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body>
+</html>
